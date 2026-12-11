@@ -44,6 +44,7 @@ import (
 const (
 	TierRead    = "read"
 	TierCollect = "collect"
+	TierQuery   = "query"
 )
 
 // Options configures the server. Zero values fall back to the
@@ -126,6 +127,10 @@ get_artifact to choose what to collect, collect_artifact (when
 enabled) to start a collection, get_collection to follow it, and
 get_results to read its rows a page at a time.
 
+Check any VQL you write with validate_vql. run_vql (when enabled)
+runs VQL on the server like a notebook cell; it validates first and
+returns at most one page of rows, so filter in the query itself.
+
 Artifact names start with the OS they run on (Windows., Linux.,
 MacOS.); Generic. artifacts run anywhere. An empty result does not
 mean a host is clean: check the collection's state and status first.
@@ -175,8 +180,12 @@ func newServer(get_api func() api_proto.APIClient, opts Options) *sdk.Server {
 	})
 
 	self.addReadTools(server)
+	self.addVQLReadTools(server)
 	if self.opts.Tiers[TierCollect] {
 		self.addCollectTools(server)
+	}
+	if self.opts.Tiers[TierQuery] {
+		self.addQueryTools(server)
 	}
 	return server
 }

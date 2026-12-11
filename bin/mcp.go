@@ -39,7 +39,7 @@ var (
 			"call is made as that API user.")
 
 	mcp_enable = mcp_cmd.Flag("enable",
-		"Comma separated tool tiers to enable besides read: collect").
+		"Comma separated tool tiers to enable besides read: collect, query").
 		Default("").String()
 
 	mcp_log_file = mcp_cmd.Flag("log",
@@ -112,11 +112,11 @@ func doMCP() error {
 		t = strings.TrimSpace(strings.ToLower(t))
 		switch t {
 		case "":
-		case mcp_proxy.TierCollect:
+		case mcp_proxy.TierCollect, mcp_proxy.TierQuery:
 			tiers[t] = true
 		default:
-			return fmt.Errorf("unknown tier %q (known: %s)", t,
-				mcp_proxy.TierCollect)
+			return fmt.Errorf("unknown tier %q (known: %s, %s)", t,
+				mcp_proxy.TierCollect, mcp_proxy.TierQuery)
 		}
 	}
 

@@ -29,14 +29,28 @@ user.
 
 | Tier | Enabled by | Tools | Permissions needed |
 |---|---|---|---|
-| read | always | `find_clients`, `get_client`, `list_artifacts`, `get_artifact`, `list_collections`, `get_collection`, `get_results` | `reader` role |
+| read | always | `find_clients`, `get_client`, `list_artifacts`, `get_artifact`, `list_collections`, `get_collection`, `get_results`, `validate_vql` | `reader` role |
 | collect | `--enable collect` | `collect_artifact`, `cancel_collection` | `reader` role plus `collect_client` |
+| query | `--enable query` | `run_vql` | `reader` role plus `any_query`, on its own API user |
 
 `collect_artifact` refuses an artifact meant for another OS than the
 client. If the model sets `force`, the user is asked to confirm through
 the AI client (MCP elicitation); a client that cannot ask, or a user
 who declines, means no collection. `--force_without_confirmation` skips
 the question, for unattended agents only.
+
+`validate_vql` checks VQL through the LSP endpoint without running
+it. `run_vql` runs VQL on the server like a notebook cell: it validates
+the query first and refuses one with errors, then returns at most
+`--page_rows` rows and stops the query there. The rows aren't stored,
+so there is no next page; the model is told to narrow the query
+instead. The query runs with the API user's own permissions, so with
+only `any_query` it can read and process data on the server but not
+run programs, write files, collect from clients or start hunts.
+
+Give the query tier its own API user. VQL has its own `collect_client()`
+and `hunt()` functions, so a user that has `any_query` together with
+`collect_client` can collect from clients through `run_vql`.
 
 Collections a model starts are limited by `--collect_max_rows`,
 `--collect_max_upload`, `--collect_timeout` and `--collect_cpu_limit`.
@@ -57,10 +71,17 @@ velociraptor --config server.config.yaml config api_client \
 # Only to allow collections:
 velociraptor --config server.config.yaml acl grant mcp-alice \
     '{"collect_client": true}' --merge
+
+# For the query tier, a separate API user with only any_query:
+velociraptor --config server.config.yaml config api_client \
+    --name mcp-alice-query --role reader mcp-alice-query.api.yaml
+velociraptor --config server.config.yaml acl grant mcp-alice-query \
+    '{"any_query": true}' --merge
 ```
 
 `acl show mcp-alice` should list `read_results`, plus `collect_client`
-for the collect tier, and nothing else. Do not use the `investigator`
+for the collect tier, and nothing else. The query tier's user should
+list only `read_results` and `any_query`. Do not use the `investigator`
 or `administrator` roles: they allow far more, such as starting hunts
 and running arbitrary VQL.
 
@@ -125,7 +146,7 @@ On Windows, double the backslashes in JSON paths
 (`"C:\\Tools\\velociraptor.exe"`).
 
 In the client, let the read tools run without asking, and keep
-`collect_artifact` and `cancel_collection` on ask every time.
+`collect_artifact`, `cancel_collection` and `run_vql` on ask every time.
 
 ### 4. Check it works
 
@@ -143,7 +164,7 @@ Ask the model "Which Velociraptor clients can you see?". It should call
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--enable` | none | Tiers to enable besides read: `collect` |
+| `--enable` | none | Tiers to enable besides read: `collect`, `query` |
 | `--log` | none | Write one JSON line per tool call to this file |
 | `--collect_max_rows` | 10000 | Row limit for each collection a model starts |
 | `--collect_max_upload` | 104857600 | Upload byte limit for each collection |

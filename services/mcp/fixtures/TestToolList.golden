@@ -891,5 +891,214 @@
    ],
    "type": "object"
   }
+ },
+ {
+  "annotations": {
+   "destructiveHint": true,
+   "idempotentHint": false,
+   "readOnlyHint": false,
+   "title": "Run VQL"
+  },
+  "description": "Run VQL on the Velociraptor server, like a notebook cell, and return its rows. The query is checked first and not run if it has errors. It runs with this connection's permissions, so plugins that need more (for example execve or writing files) fail with a permission error in the logs. Results are not stored: if the query returns more rows than fit, narrow it with WHERE, LIMIT or fewer columns.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "columns": {
+     "description": "Only return these columns. Omit for all columns.",
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "null",
+      "array"
+     ]
+    },
+    "env": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Variables to set before the query runs, by name. Omit for none.",
+     "type": "object"
+    },
+    "query": {
+     "description": "The VQL to run on the server, like a notebook cell. One or more statements; LET statements carry over to the ones after them.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "run_vql",
+  "outputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "limits": {
+     "type": "string"
+    },
+    "logs": {
+     "items": {
+      "type": "string"
+     },
+     "type": [
+      "null",
+      "array"
+     ]
+    },
+    "results": {
+     "additionalProperties": false,
+     "properties": {
+      "artifact": {
+       "type": "string"
+      },
+      "columns": {
+       "items": {
+        "type": "string"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "next_start_row": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "note": {
+       "type": "string"
+      },
+      "rows": {
+       "items": {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       "type": [
+        "null",
+        "array"
+       ]
+      },
+      "start_row": {
+       "minimum": 0,
+       "type": "integer"
+      },
+      "total_rows": {
+       "type": "integer"
+      },
+      "truncated": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "artifact",
+      "columns",
+      "rows",
+      "start_row",
+      "total_rows"
+     ],
+     "type": "object"
+    },
+    "warnings": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "column": {
+        "type": "integer"
+       },
+       "line": {
+        "type": "integer"
+       },
+       "message": {
+        "type": "string"
+       },
+       "severity": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "line",
+       "column",
+       "severity",
+       "message"
+      ],
+      "type": "object"
+     },
+     "type": [
+      "null",
+      "array"
+     ]
+    }
+   },
+   "required": [
+    "results",
+    "limits"
+   ],
+   "type": "object"
+  }
+ },
+ {
+  "annotations": {
+   "idempotentHint": false,
+   "readOnlyHint": true,
+   "title": "Validate VQL"
+  },
+  "description": "Check VQL without running it: syntax, unknown plugins and functions, and unknown or missing arguments. Use it on any VQL you write before running it or putting it in an artifact. Returns each problem with its line and column.",
+  "inputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "query": {
+     "description": "The VQL to check: one or more statements.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "name": "validate_vql",
+  "outputSchema": {
+   "additionalProperties": false,
+   "properties": {
+    "diagnostics": {
+     "items": {
+      "additionalProperties": false,
+      "properties": {
+       "column": {
+        "type": "integer"
+       },
+       "line": {
+        "type": "integer"
+       },
+       "message": {
+        "type": "string"
+       },
+       "severity": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "line",
+       "column",
+       "severity",
+       "message"
+      ],
+      "type": "object"
+     },
+     "type": [
+      "null",
+      "array"
+     ]
+    },
+    "valid": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "valid",
+    "diagnostics"
+   ],
+   "type": "object"
+  }
  }
 ]
