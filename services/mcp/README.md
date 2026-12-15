@@ -240,12 +240,20 @@ its arguments, how long it took, the reply size and any error.
 Collections and hunts are also in the server's audit log
 (`Server.Audit.Logs`) under the API user's name.
 
+## Skills
+
+`skills/` holds Agent Skills that teach a model how to use these tools
+for common DFIR work: investigating a host, hunting, scoping an
+indicator, writing VQL and artifacts, and reporting. See
+`skills/README.md` to install them.
+
 ## Tests
 
 `go test ./services/mcp/` runs the tools against a fake API, and over
 the MCP protocol through an in-memory transport. The tool list is a
 golden fixture (`fixtures/TestToolList.golden`): update it with
-`-update` when a tool changes on purpose.
+`-update` when a tool changes on purpose. `skills_test.go` fails when a
+skill names a tool, argument or reply field that no longer exists.
 
 `bin/mcp_test.go` runs the real binary against a running server when
 `VELOCIRAPTOR_API_CONFIG` names an API client config.
